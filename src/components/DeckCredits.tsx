@@ -1,4 +1,5 @@
 import { DECK_CREDITS as C } from '../data/deck';
+import { MAKER } from '../data/maker';
 import { Chevron } from './Icons';
 
 const Monogram = ({ initials }: { initials: string }) => <span className="monogram" aria-hidden="true">{initials}</span>;
@@ -9,9 +10,34 @@ export function DeckCreditsStrip({ onOpen }: { onOpen: () => void }) {
     <button className="credits-line" onClick={onOpen} aria-label="About the deck: who made it">
       <span>Art by <em>{C.artist.short}</em></span>
       <span className="credits-dot" aria-hidden="true">·</span>
-      <span>Created by <em>{C.creator.short}</em></span>
+      <span>Devised by <em>{C.creator.short}</em></span>
       <Chevron dir="right" />
     </button>
+  );
+}
+
+/** Figma E01b + E01c: the maker card. Front is the engraved art; tap turns it to the credit. */
+export function MakerCard({ flipped }: { flipped: boolean }) {
+  return (
+    <div className={`lib-flipper${flipped ? ' flipped' : ''}`}>
+      <div className="lib-face lib-face-front">
+        <img src={MAKER.card} alt={MAKER.cardAlt} draggable={false} />
+      </div>
+      <div className="lib-face maker-back" aria-hidden={!flipped}>
+        <div className="title-card maker-back-card">
+          <div className="title-card-body">
+            <div className="title-card-inset" />
+            <div className="maker-portrait"><img src={MAKER.portrait} alt="" draggable={false} /></div>
+            <div className="title-card-role">{MAKER.role}</div>
+            <div className="maker-name">{MAKER.name}</div>
+            <div className="title-card-rule" />
+            <p className="maker-note">{MAKER.note}</p>
+            <div className="title-card-role maker-crafts">{MAKER.crafts}</div>
+            <div className="title-card-hint">Tap the card to turn it back</div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

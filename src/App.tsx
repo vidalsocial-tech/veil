@@ -7,11 +7,10 @@ import { QuestionScreen } from './screens/QuestionScreen';
 import { Preparation, Shuffle } from './screens/Ritual';
 import { Draw } from './screens/Draw';
 import { Reading } from './screens/Reading';
-import { Library, type LibFilter } from './screens/Library';
+import { Library, deckStart, type LibFilter } from './screens/Library';
 import { CardDetail } from './screens/CardDetail';
 import { FindCard } from './screens/FindCard';
 import { AboutDeck } from './screens/AboutDeck';
-import { CONFIG } from './config';
 import { DECK_CARDS, type Suit } from './data/deck';
 
 const DECK_SUIT = DECK_CARDS.map((c) => c.suit);
@@ -41,7 +40,7 @@ export default function App() {
   const [detailIndex, setDetailIndex] = useState(0);
   // Explore: where the carousel is (null = the title card) and what to return to.
   const [lib, setLib] = useState<{ filter: LibFilter; card: number | null }>({
-    filter: 'all', card: CONFIG.explore.titleCard ? null : 0,
+    filter: 'all', card: deckStart(),
   });
   const [detailFrom, setDetailFrom] = useState<ExploreFrom>('library');
   const [aboutFrom, setAboutFrom] = useState<ExploreFrom>('library');

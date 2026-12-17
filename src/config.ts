@@ -49,6 +49,8 @@ export const CONFIG = {
   explore: {
     /** Open the full deck on a title card that credits the artist and creator (Figma M07). */
     titleCard: true,
+    /** The creator card opens the deck, before the title card (Figma E01b/E01c). */
+    makerCard: true,
   },
 
   positions: ['The Root', 'The Now', 'The Path'] as const,

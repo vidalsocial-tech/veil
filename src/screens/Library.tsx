@@ -3,11 +3,20 @@ import { CONFIG } from '../config';
 import { DECK_CARDS, SUITS, suitInfo, type DeckCard, type Suit } from '../data/deck';
 import { cardImage } from '../components/Logo';
 import { Chevron } from '../components/Icons';
-import { DeckCreditsStrip, TitleCard } from '../components/DeckCredits';
+import { DeckCreditsStrip, MakerCard, TitleCard } from '../components/DeckCredits';
 
 export type LibFilter = 'all' | Suit;
-/** A carousel slide: a deck card, or the title card that opens the full deck (Figma M07). */
-type Slide = { kind: 'title' } | { kind: 'card'; card: DeckCard };
+/** `card` value that means the maker card is centred (null means the title card). */
+export const MAKER_SLIDE = -1;
+/**
+ * A carousel slide: a deck card, the title card that opens the full deck (Figma M07),
+ * or the maker card right after it (Figma E01b), which is not one of the 78.
+ */
+type Slide = { kind: 'title' } | { kind: 'maker' } | { kind: 'card'; card: DeckCard };
+const slideCard = (s: Slide) => (s.kind === 'title' ? null : s.kind === 'maker' ? MAKER_SLIDE : s.card.index);
+/** Where "All 78" opens: the creator card, then the title card, then The Fool. */
+export const deckStart = (): number | null =>
+  CONFIG.explore.makerCard ? MAKER_SLIDE : CONFIG.explore.titleCard ? null : 0;
 
 interface Props {
   active: boolean;
@@ -33,9 +42,13 @@ export function Library({ active, filter, card, onChange, onBegin, onOpenCard, o
 
   const slides = useMemo<Slide[]>(() => {
     const pool = DECK_CARDS.filter((c) => filter === 'all' || c.suit === filter).map((c) => ({ kind: 'card' as const, card: c }));
-    return filter === 'all' && CONFIG.explore.titleCard ? [{ kind: 'title' as const }, ...pool] : pool;
+    if (filter !== 'all') return pool;
+    const lead: Slide[] = [];
+    if (CONFIG.explore.makerCard) lead.push({ kind: 'maker' });
+    if (CONFIG.explore.titleCard) lead.push({ kind: 'title' });
+    return [...lead, ...pool];
   }, [filter]);
-  const pos = Math.max(0, slides.findIndex((s) => (s.kind === 'title' ? card === null : s.card.index === card)));
+  const pos = Math.max(0, slides.findIndex((s) => slideCard(s) === card));
   const current = slides[pos];
   const cardCount = slides.filter((s) => s.kind === 'card').length;
 
@@ -58,11 +71,11 @@ export function Library({ active, filter, card, onChange, onBegin, onOpenCard, o
 
   const go = (p: number) => {
     const next = slides[Math.max(0, Math.min(slides.length - 1, p))];
-    onChange(filter, next.kind === 'title' ? null : next.card.index);
+    onChange(filter, slideCard(next));
   };
   const setFilter = (f: LibFilter) => {
     const first = DECK_CARDS.find((c) => c.suit === f);
-    onChange(f, f === 'all' ? (CONFIG.explore.titleCard ? null : 0) : first!.index);
+    onChange(f, f === 'all' ? deckStart() : first!.index);
   };
 
   useEffect(() => {
@@ -94,9 +107,12 @@ export function Library({ active, filter, card, onChange, onBegin, onOpenCard, o
     : filter === 'major'
       ? `22 cards · ${suitInfo('major').tagline}`
       : `14 ${suitInfo(filter).label.toLowerCase()} · ${suitInfo(filter).tagline}`;
+  const leadCount = slides.findIndex((s) => s.kind === 'card');
   const announce = current?.kind === 'card'
-    ? `${current.card.name}, ${pos + (slides[0]?.kind === 'title' ? 0 : 1)} of ${cardCount}`
-    : 'Title card: the deck and its makers';
+    ? `${current.card.name}, ${pos - leadCount + 1} of ${cardCount}`
+    : current?.kind === 'maker'
+      ? 'The maker card: who made Veil Reads. Not part of the 1909 deck.'
+      : 'Title card: the 1909 deck and the people behind it';
 
   return (
     <div className="lib">
@@ -137,7 +153,7 @@ export function Library({ active, filter, card, onChange, onBegin, onOpenCard, o
           const x = size.w / 2 - cardW / 2 + off * step + drag;
           return (
             <div
-              key={s.kind === 'title' ? 'title' : s.card.slug}
+              key={s.kind === 'card' ? s.card.slug : s.kind}
               className={`lib-slide${isActive ? ' active' : ''}`}
               style={{
                 width: cardW, height: cardH,
@@ -151,7 +167,7 @@ export function Library({ active, filter, card, onChange, onBegin, onOpenCard, o
                 else setFlipped((f) => !f);
               }}
             >
-              {s.kind === 'title' ? <TitleCard /> : (
+              {s.kind === 'title' ? <TitleCard /> : s.kind === 'maker' ? <MakerCard flipped={isActive && flipped} /> : (
                 <div className={`lib-flipper${isActive && flipped ? ' flipped' : ''}`}>
                   <div className="lib-face lib-face-front">
                     <img src={cardImage(s.card.slug)} alt={s.card.name} draggable={false} />
@@ -179,8 +195,9 @@ export function Library({ active, filter, card, onChange, onBegin, onOpenCard, o
       {/* No visible name / arrows / counter: you swipe (or use ← →). Screen readers still hear where they are. */}
       <p className="sr-only" aria-live="polite">{announce}</p>
 
-      {/* On the title card the credits are already the card itself (Figma M07). */}
-      <div className={`lib-credits${current?.kind === 'title' ? ' hidden' : ''}`}>
+      {/* On the title card the credits are already the card itself (Figma M07), and the
+          creator card carries no credit line (Figma E01b). The space stays so cards don't jump. */}
+      <div className={`lib-credits${current?.kind !== 'card' ? ' hidden' : ''}`}>
         <DeckCreditsStrip onOpen={onAbout} />
       </div>
 

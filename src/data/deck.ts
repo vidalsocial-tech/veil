@@ -68,7 +68,7 @@ export const DECK_CREDITS = {
     note: 'Drew all 78 cards in 1909 and gave every card, the small ones too, its own scene.',
   },
   creator: {
-    initials: 'AEW', role: 'Creator', name: 'Arthur Edward Waite', short: 'A. E. Waite', dates: '1857–1942',
+    initials: 'AEW', role: 'Devised by', name: 'Arthur Edward Waite', short: 'A. E. Waite', dates: '1857–1942',
     note: 'Devised the deck’s scheme and wrote its guide, The Pictorial Key to the Tarot.',
   },
 } as const;

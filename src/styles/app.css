@@ -351,6 +351,19 @@ img { -webkit-user-drag: none; }
 .title-card-person { font-style: italic; font-size: 5.4cqw; margin-top: 1.2cqw; white-space: nowrap; }
 .title-card-hint { margin-top: auto; font-family: var(--font-ui); font-size: 3.9cqw; letter-spacing: .04em; color: rgba(240, 230, 211, .7); }
 
+/* E01b/E01c · the maker card (the site's maker, not part of the 1909 deck).
+   The back reuses the title card's dark body so the two read as a pair. */
+.maker-back { transform: rotateY(180deg); box-shadow: none; }
+.maker-back-card .title-card-body { padding-top: 7cqw; }
+.maker-portrait { width: 24cqw; height: 24cqw; flex-shrink: 0; margin-bottom: 5cqw; border-radius: 50%; padding: 2.4cqw;
+  border: 1px solid rgba(var(--gold-a), .22); }
+.maker-portrait img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(var(--gold-a), .6); }
+.maker-name { font-family: var(--font-display); font-size: 8.8cqw; letter-spacing: .04em; line-height: 1.2; margin-top: 2cqw; }
+.maker-back-card .title-card-rule { margin: 5cqw 0; }
+.maker-note { font-style: italic; font-size: 4.4cqw; line-height: 1.55; max-width: 82cqw; }
+.maker-crafts { margin-top: 4cqw; margin-bottom: 4cqw; }
+
 /* M05 / M06 · card page */
 .det-scroll { flex: 1; width: 100%; overflow-y: auto; }
 .det-inner { max-width: 440px; margin: 0 auto; padding: 20px 24px 48px; display: flex; flex-direction: column; align-items: center; }
